@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Agenda do Salão</title>
+<meta name="description" content="Agenda compartilhada do salão — agendamentos, clientes e relatórios por atendente.">
+<meta name="theme-color" content="#98345A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF6F5; --surface:#FFFFFF; --surface-alt:#F3E9EA; --surface-raised:#FFFFFF;
+    --border:#E7D8D9; --border-soft:#F0E3E4;
+    --text:#2A1F23; --text-muted:#7A666C; --text-faint:#A9979C;
+    --accent:#98345A; --accent-hover:#7E2A4B; --accent-contrast:#FFFFFF; --accent-soft:#F1D9E1; --accent-soft-text:#7E2A4B;
+    --success:#3E7C68; --success-soft:#DCEEE6; --success-text:#245847;
+    --danger:#B5483A; --danger-soft:#F5DED9; --danger-text:#8C3527;
+    --pending:#A97F2D; --pending-soft:#F1E7CE; --pending-text:#7A5C1E;
+    --shadow:0 1px 2px rgba(42,31,35,.06),0 6px 20px -8px rgba(42,31,35,.16);
+    --radius:14px; --radius-sm:9px;
+    --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+    --font-body:'Work Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1B1417; --surface:#241B1F; --surface-alt:#2D2126; --surface-raised:#2A2024;
+      --border:#3D2C31; --border-soft:#33262A;
+      --text:#F3E9EB; --text-muted:#BDA7AD; --text-faint:#8C767C;
+      --accent:#E38BA6; --accent-hover:#EDA3BA; --accent-contrast:#2A1019; --accent-soft:#442530; --accent-soft-text:#F0B4C6;
+      --success:#79C7AC; --success-soft:#1F3A31; --success-text:#9BDBC5;
+      --danger:#E39280; --danger-soft:#3E2620; --danger-text:#EFB2A4;
+      --pending:#E0BD74; --pending-soft:#3B301C; --pending-text:#EFD5A0;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -10px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1B1417; --surface:#241B1F; --surface-alt:#2D2126; --surface-raised:#2A2024;
+    --border:#3D2C31; --border-soft:#33262A;
+    --text:#F3E9EB; --text-muted:#BDA7AD; --text-faint:#8C767C;
+    --accent:#E38BA6; --accent-hover:#EDA3BA; --accent-contrast:#2A1019; --accent-soft:#442530; --accent-soft-text:#F0B4C6;
+    --success:#79C7AC; --success-soft:#1F3A31; --success-text:#9BDBC5;
+    --danger:#E39280; --danger-soft:#3E2620; --danger-text:#EFB2A4;
+    --pending:#E0BD74; --pending-soft:#3B301C; --pending-text:#EFD5A0;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -10px rgba(0,0,0,.5);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  #root{min-height:100vh}
+  h1,h2,h3{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+  button{font-family:inherit}
+  input,select,textarea{font-family:inherit;font-size:.92rem;color:var(--text)}
+  a{color:var(--accent)}
+  ::selection{background:var(--accent-soft)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tabular{font-variant-numeric:tabular-nums}
+
+  .shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .sidebar{background:var(--surface-alt);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px}
+  .brand{font-family:var(--font-display);font-size:1.15rem;font-weight:700;padding:6px 10px 18px;letter-spacing:.01em}
+  .brand em{font-style:italic;color:var(--accent)}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav-btn{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:none;color:var(--text-muted);padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:.9rem;font-weight:500}
+  .nav-btn:hover{background:var(--border-soft);color:var(--text)}
+  .nav-btn.active{background:var(--accent);color:var(--accent-contrast);font-weight:600}
+  .sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+  .who{padding:8px 10px;font-size:.82rem;color:var(--text-muted)}
+  .who strong{color:var(--text);display:block;font-size:.92rem;font-weight:600}
+  .logout-btn,.install-btn{width:100%;text-align:left;background:none;border:none;color:var(--text-muted);padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:.85rem}
+  .logout-btn:hover{background:var(--border-soft);color:var(--danger-text)}
+  .install-btn:hover{background:var(--border-soft);color:var(--text)}
+
+  .main{padding:28px 34px 90px;max-width:1080px}
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .topbar h1{font-size:1.5rem}
+  .topbar-sub{color:var(--text-muted);font-size:.88rem;margin-top:2px}
+  .topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 16px;font-size:.86rem;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+  .btn:hover{border-color:var(--text-faint)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+  .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn-ghost{background:none;border-color:transparent;color:var(--text-muted)}
+  .btn-ghost:hover{background:var(--border-soft);color:var(--text)}
+  .btn-danger{color:var(--danger-text);border-color:var(--danger-soft)}
+  .btn-danger:hover{background:var(--danger-soft)}
+  .btn-sm{padding:6px 12px;font-size:.78rem}
+  .icon-btn{width:32px;height:32px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+  .stat .num{font-family:var(--font-display);font-size:1.5rem;font-weight:600}
+  .stat .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-weight:600}
+
+  .day-nav{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .day-nav input[type="date"]{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text)}
+  .day-label{font-family:var(--font-display);font-size:1.05rem;text-transform:capitalize}
+
+  .appt-list{display:flex;flex-direction:column;gap:10px}
+  .appt{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+  .appt.cancelado{opacity:.6}
+  .appt-time{font-family:var(--font-display);font-weight:600;font-size:1.15rem;width:64px;flex-shrink:0}
+  .appt-main{flex:1;min-width:0;cursor:pointer}
+  .appt-client{font-weight:600;font-size:.96rem}
+  .appt-service{color:var(--text-muted);font-size:.85rem;margin-top:1px}
+  .appt-meta{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600}
+  .badge-attendant{background:var(--surface-alt);color:var(--text-muted)}
+  .badge-pendente{background:var(--pending-soft);color:var(--pending-text)}
+  .badge-concluido{background:var(--success-soft);color:var(--success-text)}
+  .badge-cancelado{background:var(--danger-soft);color:var(--danger-text)}
+  .badge-fixa{background:var(--accent-soft);color:var(--accent-soft-text)}
+  .badge-variavel{background:var(--surface-alt);color:var(--text-muted)}
+  .appt-price{font-weight:600;white-space:nowrap}
+  .appt-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex-shrink:0}
+  .status-btn{border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text-muted);padding:8px 14px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+  .status-btn:hover{border-color:var(--success);color:var(--success-text)}
+  .status-btn.is-done{background:var(--success);border-color:var(--success);color:#fff}
+  .status-btn.is-done:hover{background:var(--success);border-color:var(--success);color:#fff}
+  .status-btn-delete{border-radius:var(--radius-sm);border:1px solid var(--danger);background:var(--danger);color:#fff;padding:8px 14px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .status-btn-delete:hover{background:var(--danger-text);border-color:var(--danger-text)}
+  .check-row{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--text-muted);cursor:pointer;white-space:nowrap}
+  .field .check-row input,.check-row input{width:16px;flex:0 0 16px;height:16px;accent-color:var(--accent);cursor:pointer}
+  .empty{color:var(--text-faint);padding:30px 10px;text-align:center;font-size:.9rem}
+
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+  .field label{font-size:.76rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em}
+  .field input,.field select,.field textarea{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-sm);padding:9px 11px;width:100%}
+  .field textarea{resize:vertical;min-height:56px}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .hint{font-size:.76rem;color:var(--text-faint);margin-top:-8px;margin-bottom:12px}
+  .status-toggle{display:flex;gap:16px;padding:10px 0}
+
+  .overlay{position:fixed;inset:0;background:rgba(20,12,15,.42);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:50}
+  .modal{background:var(--surface);border-radius:var(--radius);max-width:480px;width:100%;padding:26px;box-shadow:var(--shadow)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+
+  .avail-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+  .avail-col{flex:0 0 220px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+  .avail-col-head{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border-soft)}
+  .avail-col-name{font-weight:700;font-size:.95rem}
+  .avail-col-prof{color:var(--text-muted);font-size:.74rem;margin-top:2px}
+  .avail-slot{display:block;background:var(--surface-alt);color:var(--text-muted);border-radius:var(--radius-sm);padding:6px 9px;font-size:.78rem;margin-bottom:6px;line-height:1.35}
+  .avail-slot:last-child{margin-bottom:0}
+  .avail-slot b{color:var(--text);font-weight:600}
+  .avail-free{display:inline-flex;background:var(--success-soft);color:var(--success-text);border-radius:999px;padding:4px 10px;font-size:.74rem;font-weight:600}
+  .avail-col-blocked{border-color:var(--danger)}
+  .avail-blocked-badge{display:inline-flex;background:var(--danger-soft);color:var(--danger-text);border-radius:999px;padding:4px 10px;font-size:.74rem;font-weight:600}
+  .avail-blocked-banner{background:var(--danger-soft);color:var(--danger-text);border-radius:var(--radius-sm);padding:10px 14px;font-size:.85rem;font-weight:600;margin-bottom:16px;line-height:1.6}
+  .avail-block-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--danger-soft);color:var(--danger-text);border-radius:999px;padding:4px 6px 4px 10px;font-size:.74rem;font-weight:600;margin-bottom:6px}
+  .avail-block-chip button{background:none;border:none;color:inherit;font-size:.85rem;line-height:1;cursor:pointer;padding:3px 7px;border-radius:999px}
+  .avail-block-chip button:hover{background:rgba(0,0,0,.08)}
+  .avail-slot-warn{background:var(--danger-soft);color:var(--danger-text)}
+  .avail-slot-warn b{color:var(--danger-text)}
+  table{border-collapse:collapse;width:100%;min-width:560px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border-soft);font-size:.86rem}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-weight:600;background:var(--surface-alt)}
+  tr:last-child td{border-bottom:none}
+
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border-soft)}
+  .list-item:last-child{border-bottom:none}
+  .list-item .name{font-weight:600}
+  .list-item .sub{color:var(--text-muted);font-size:.82rem}
+
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{width:100%;max-width:380px;text-align:center}
+  .login-title{font-family:var(--font-display);font-size:1.6rem;margin-bottom:6px}
+  .login-sub{color:var(--text-muted);font-size:.88rem;margin-bottom:26px}
+  .attendant-grid{display:flex;flex-direction:column;gap:8px}
+  .attendant-pick{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px;font-size:.98rem;font-weight:600;cursor:pointer;text-align:left}
+  .attendant-pick:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .pin-display{display:flex;justify-content:center;gap:12px;margin:20px 0}
+  .pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:background .1s}
+  .pin-dot.filled{background:var(--accent);border-color:var(--accent)}
+  .pin-dot.err{border-color:var(--danger);background:var(--danger)}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:0 auto}
+  .pin-key{aspect-ratio:1;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:1.2rem;font-weight:600;cursor:pointer}
+  .pin-key:hover{background:var(--surface-alt)}
+  .pin-key.wide{font-size:.8rem}
+  .spinner-lg{width:28px;height:28px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin .7s linear infinite;margin:0 auto 14px}
+
+  .banner{background:var(--pending-soft);color:var(--pending-text);padding:10px 16px;font-size:.84rem;font-weight:500;text-align:center}
+  .banner-danger{background:var(--danger-soft);color:var(--danger-text)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:999px;font-size:.85rem;box-shadow:var(--shadow);z-index:100;max-width:88vw;text-align:center}
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--accent);animation:spin .7s linear infinite;display:inline-block}
+  @media (prefers-reduced-motion: reduce){.spinner,.spinner-lg{animation:none}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .mobile-tabs{display:none}
+
+  @media (max-width:820px){
+    .shell{grid-template-columns:1fr}
+    .sidebar{display:none}
+    .main{padding:20px 16px 90px}
+    .mobile-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);z-index:40;padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 4px)}
+    .mobile-tabs .nav-btn{flex:1;flex-direction:column;gap:2px;font-size:.68rem;align-items:center;border-radius:10px;padding:7px 2px}
+    .row-2,.row-3{grid-template-columns:1fr}
+    .appt{flex-wrap:wrap}
+    .appt-actions{flex-direction:row;width:100%;justify-content:flex-end}
+    .avail-col{flex:0 0 78vw}
+  }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="login-wrap"><div class="login-card"><div class="spinner-lg"></div><div class="login-sub">Conectando…</div></div></div>
+</div>
+
+<script type="module">
+  
+import { firebaseConfig } from "./firebase-config.js"
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+(function(){
+"use strict";
+
+var NAV_ITEMS = [
+  {tab:"agenda", label:"Agenda"},
+  {tab:"disponibilidade", label:"Disponibilidade"},
+  {tab:"clientes", label:"Clientes"},
+  {tab:"servicos", label:"Serviços"},
+  {tab:"atendentes", label:"Atendentes"},
+  {tab:"relatorio", label:"Relatório"},
+  {tab:"despesas", label:"Despesas"}
+];
+
+var PROFESSION_TYPES = [
+  "Cabeleireira(o)", "Manicure e Pedicure", "Maquiadora(o)", "Esteticista",
+  "Depiladora(o)", "Designer de sobrancelhas", "Massagista", "Barbeiro(a)", "Outro"
+];
+
+/* ============ helpers ============ */
+function pad2(n){return String(n).padStart(2,'0');}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function firstDayOfMonthISO(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-01';}
+function nowHHMM(){var d=new Date();var m=Math.round(d.getMinutes()/15)*15;var h=d.getHours()+Math.floor(m/60);return pad2(h%24)+':'+pad2(m%60);}
+function escapeHTML(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function formatBRL(n){var v=Number(n); if(isNaN(v)) v=0; return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function formatDateLong(iso){var p=iso.split('-'); var dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2])); return dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});}
+function formatDateShort(iso){var p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0];}
+function addDaysISO(iso,delta){var p=iso.split('-'); var dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2])); dt.setDate(dt.getDate()+delta); return dt.getFullYear()+'-'+pad2(dt.getMonth()+1)+'-'+pad2(dt.getDate());}
+function lsGet(k,fallback){ try{ var v=localStorage.getItem('salaoagenda_'+k); return v===null?fallback:JSON.parse(v); }catch(e){ return fallback; } }
+function lsSet(k,v){ try{ localStorage.setItem('salaoagenda_'+k, JSON.stringify(v)); }catch(e){} }
+function byId(list,id){ return list.find(function(x){return x.id===id;}); }
+
+/* ============ live state (mirrors Firestore) ============ */
+var STATE = { attendants:[], services:[], clients:[], appointments:[], blocks:[], expenses:[], settings:{} };
+var loaded = { attendants:false, services:false, clients:false, appointments:false, blocks:false, expenses:false, settings:false };
+var authReady = false;
+var bootTimedOut = false;
+
+var ui = {
+  tab: lsGet('tab','agenda'),
+  date: lsGet('date', todayISO()),
+  agendaFilter: lsGet('agendaFilter','all'),
+  agendaStatusFilter: lsGet('agendaStatusFilter','pendentes'),
+  availView: lsGet('availView','horario'),
+  availProfessionFilter: lsGet('availProfessionFilter','all'),
+  serviceSearch: '',
+  clientSearch: '',
+  reportUnlocked: false,
+  reportPinDraft: '',
+  reportPinError: false,
+  reportAttendant: lsGet('reportAttendant','all'),
+  reportFrom: lsGet('reportFrom', firstDayOfMonthISO()),
+  reportTo: lsGet('reportTo', todayISO()),
+  expensesUnlocked: false,
+  expensesPinDraft: '',
+  expensesPinError: false,
+  expensesFrom: lsGet('expensesFrom', firstDayOfMonthISO()),
+  expensesTo: lsGet('expensesTo', todayISO()),
+  expenseTypeFilter: lsGet('expenseTypeFilter', 'all'),
+  currentAttendant: lsGet('currentAttendant', null),
+  loginSelected: null,
+  pinDraft: '',
+  pinError: false,
+  modal: null,
+  confirm: null,
+  toast: null,
+  installHintDismissed: lsGet('installHintDismissed', false),
+  canInstall: false
+};
+
+var deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  ui.canInstall = true;
+  render();
+});
+
+/* iOS (Safari) never fires beforeinstallprompt — there is no automatic
+   install button there. Detect it so we can show manual instructions
+   instead, only when the app isn't already installed. */
+var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+var isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+var showIOSInstallHint = isIOS && !isStandalone;
+window.addEventListener('online', render);
+window.addEventListener('offline', render);
+
+function showToast(msg){
+  ui.toast = msg;
+  render();
+  var mine = msg;
+  setTimeout(function(){ if(ui.toast===mine){ ui.toast=null; render(); } }, 3200);
+}
+
+function allLoaded(){ return loaded.attendants && loaded.services && loaded.clients && loaded.appointments && loaded.blocks && loaded.expenses && loaded.settings; }
+
+/* ============ Firestore wiring ============ */
+function col(name){ return collection(db, name); }
+function settingsRef(){ return doc(db, 'settings', 'app'); }
+
+function attachListeners(){
+  onSnapshot(col('attendants'), function(snap){
+    STATE.attendants = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded.attendants = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar os atendentes.'); });
+
+  onSnapshot(col('services'), function(snap){
+    STATE.services = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded.services = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar os serviços.'); });
+
+  onSnapshot(col('clients'), function(snap){
+    STATE.clients = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded.clients = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar os clientes.'); });
+
+  onSnapshot(col('appointments'), function(snap){
+    STATE.appointments = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded.appointments = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar a agenda.'); });
+
+  onSnapshot(col('blocks'), function(snap){
+    STATE.blocks = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded.blocks = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar as indisponibilidades.'); });
+
+  onSnapshot(col('expenses'), function(snap){
+    STATE.expenses = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded.expenses = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar as despesas.'); });
+
+  /* Doc-level listener (not a collection): holds the owner's report PIN. */
+  onSnapshot(settingsRef(), function(snap){
+    STATE.settings = (snap && snap.exists && snap.exists()) ? snap.data() : {};
+    loaded.settings = true; render();
+  }, function(err){ console.error(err); showToast('Não foi possível carregar as configurações.'); loaded.settings = true; render(); });
+}
+
+async function fsAdd(collectionName, data){
+  try{ var ref = await addDoc(col(collectionName), data); return ref.id; }
+  catch(e){ console.error(e); showToast('Não foi possível salvar. Verifique sua internet.'); return null; }
+}
+async function fsUpdate(collectionName, id, data){
+  try{ await updateDoc(doc(db, collectionName, id), data); }
+  catch(e){ console.error(e); showToast('Não foi possível salvar. Verifique sua internet.'); }
+}
+async function fsDelete(collectionName, id){
+  try{ await deleteDoc(doc(db, collectionName, id)); }
+  catch(e){ console.error(e); showToast('Não foi possível excluir. Verifique sua internet.'); }
+}
+async function fsSetSettings(data){
+  try{ await setDoc(settingsRef(), data, {merge:true}); }
+  catch(e){ console.error(e); showToast('Não foi possível salvar. Verifique sua internet.'); }
+}
+
+function upsertClient(name, phone, notes){
+  name = (name||'').trim(); phone = (phone||'').trim(); notes = (notes||'').trim();
+  var match = null;
+  if(phone) match = STATE.clients.find(function(c){ return (c.phone||'').trim() === phone; });
+  if(!match && name) match = STATE.clients.find(function(c){ return (c.name||'').trim().toLowerCase() === name.toLowerCase(); });
+  if(match){
+    var patch = {};
+    if(name) patch.name = name;
+    if(phone) patch.phone = phone;
+    if(notes) patch.notes = notes;
+    if(Object.keys(patch).length) fsUpdate('clients', match.id, patch);
+    return Promise.resolve(match.id);
+  }
+  return fsAdd('clients', {name:name, phone:phone, notes:notes});
+}
+
+/* ============ render root ============ */
+function render(){
+  var root = document.getElementById('root');
+  if(!authReady || !allLoaded()){
+    if(bootTimedOut){
+      root.innerHTML = '<div class="login-wrap"><div class="login-card">' +
+        '<div class="login-title">Não deu pra conectar</div>' +
+        '<div class="login-sub">A conexão está demorando demais. Verifique a internet e tente de novo.</div>' +
+        '<button class="btn btn-primary" onclick="location.reload()">Tentar de novo</button>' +
+      '</div></div>';
+    } else {
+      root.innerHTML = '<div class="login-wrap"><div class="login-card"><div class="spinner-lg"></div><div class="login-sub">Conectando…</div></div></div>';
+    }
+    return;
+  }
+  var loggedIn = ui.currentAttendant && byId(STATE.attendants, ui.currentAttendant);
+  var html;
+  if(!loggedIn){
+    html = STATE.attendants.length === 0 ? renderSetup() : renderLogin();
+  } else {
+    html = renderShell();
+  }
+  if(ui.modal) html += renderModal();
+  root.innerHTML = html;
+
+  var existingOffline = document.getElementById('offline-banner');
+  if(existingOffline) existingOffline.remove();
+  if(!navigator.onLine){
+    var ob = document.createElement('div');
+    ob.id = 'offline-banner';
+    ob.className = 'banner';
+    ob.style.position = 'fixed'; ob.style.top='0'; ob.style.left='0'; ob.style.right='0'; ob.style.zIndex='60';
+    ob.textContent = 'Sem internet no momento — o que você fizer aqui será sincronizado assim que a conexão voltar.';
+    document.body.appendChild(ob);
+  }
+  var existingToast = document.getElementById('toast-el');
+  if(existingToast) existingToast.remove();
+  if(ui.toast){
+    var t = document.createElement('div');
+    t.id = 'toast-el';
+    t.className = 'toast';
+    t.textContent = ui.toast;
+    document.body.appendChild(t);
+  }
+
+  var existingInstallBanner = document.getElementById('install-banner');
+  if(existingInstallBanner) existingInstallBanner.remove();
+  if((ui.canInstall || showIOSInstallHint) && !ui.installHintDismissed && !ui.modal){
+    var ib = document.createElement('div');
+    ib.id = 'install-banner';
+    ib.className = 'banner';
+    ib.style.position = 'fixed'; ib.style.left='0'; ib.style.right='0'; ib.style.top='0'; ib.style.zIndex='60';
+    ib.style.display='flex'; ib.style.alignItems='center'; ib.style.justifyContent='center'; ib.style.gap='10px'; ib.style.flexWrap='wrap';
+    var actionBtn = showIOSInstallHint
+      ? '<button class="btn btn-sm btn-primary" data-action="ios-install-help" style="border-color:var(--accent)">Ver como</button>'
+      : '<button class="btn btn-sm btn-primary" data-action="install-app" style="border-color:var(--accent)">Instalar agora</button>';
+    var label = showIOSInstallHint ? '📲 Dá pra instalar este app no seu iPhone.' : '📲 Dá pra instalar este app no seu celular.';
+    ib.innerHTML = '<span>'+label+'</span>' + actionBtn +
+      '<button class="btn btn-sm btn-ghost" data-action="install-hint-dismiss">Agora não</button>';
+    document.body.appendChild(ib);
+  }
+}
+
+/* ============ setup (no attendants yet) ============ */
+function renderSetup(){
+  return '' +
+  '<div class="login-wrap"><div class="login-card">' +
+    '<div class="login-title">Bem-vinda ao salão</div>' +
+    '<div class="login-sub">Crie o primeiro acesso para começar a usar a agenda compartilhada.</div>' +
+    '<form id="form-setup" class="card" style="padding:22px;text-align:left">' +
+      '<div class="field"><label>Seu nome</label><input name="name" required autofocus placeholder="Ex.: Ana"></div>' +
+      '<div class="field"><label>Crie um PIN de 4 dígitos</label><input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000"></div>' +
+      '<div class="hint">O PIN identifica rapidamente quem está agendando — qualquer pessoa com o link consegue ver e editar a agenda.</div>' +
+      '<button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Criar acesso e entrar</button>' +
+    '</form>' +
+  '</div></div>';
+}
+
+/* ============ login ============ */
+function renderLogin(){
+  if(!ui.loginSelected){
+    var items = STATE.attendants.map(function(a){
+      return '<button class="attendant-pick" data-action="login-select" data-id="'+a.id+'">'+escapeHTML(a.name)+'</button>';
+    }).join('');
+    return '' +
+    '<div class="login-wrap"><div class="login-card">' +
+      '<div class="login-title">Agenda do salão</div>' +
+      '<div class="login-sub">Quem é você?</div>' +
+      '<div class="attendant-grid">' + items + '</div>' +
+      '<div style="margin-top:18px"><button class="btn btn-ghost btn-sm" data-action="show-add-attendant-from-login">+ Sou nova(o) por aqui</button></div>' +
+    '</div></div>';
+  }
+  var att = byId(STATE.attendants, ui.loginSelected);
+  var dots = [0,1,2,3].map(function(i){
+    var cls = 'pin-dot' + (ui.pinError ? ' err' : (i < ui.pinDraft.length ? ' filled' : ''));
+    return '<div class="'+cls+'"></div>';
+  }).join('');
+  var keys = [1,2,3,4,5,6,7,8,9].map(function(n){
+    return '<button class="pin-key" data-action="pin-digit" data-digit="'+n+'">'+n+'</button>';
+  }).join('') + '<button class="pin-key wide" data-action="pin-back-name">voltar</button>' +
+    '<button class="pin-key" data-action="pin-digit" data-digit="0">0</button>' +
+    '<button class="pin-key wide" data-action="pin-clear">apagar</button>';
+  return '' +
+  '<div class="login-wrap"><div class="login-card">' +
+    '<div class="login-title">Olá, '+escapeHTML(att?att.name:'')+'</div>' +
+    '<div class="login-sub">Digite seu PIN</div>' +
+    '<div class="pin-display">'+dots+'</div>' +
+    '<div class="pin-pad">'+keys+'</div>' +
+  '</div></div>';
+}
+
+/* ============ app shell ============ */
+function renderShell(){
+  var me = byId(STATE.attendants, ui.currentAttendant);
+  var navHTML = NAV_ITEMS.map(function(n){
+    var active = ui.tab === n.tab ? ' active' : '';
+    return '<button class="nav-btn'+active+'" data-action="nav" data-tab="'+n.tab+'">'+n.label+'</button>';
+  }).join('');
+  var content;
+  if(ui.tab==='clientes') content = renderClients();
+  else if(ui.tab==='servicos') content = renderServices();
+  else if(ui.tab==='atendentes') content = renderAttendants();
+  else if(ui.tab==='relatorio') content = renderReport();
+  else if(ui.tab==='disponibilidade') content = renderAvailability();
+  else if(ui.tab==='despesas') content = renderExpenses();
+  else content = renderAgenda();
+
+  var installBtn = ui.canInstall ? '<button class="install-btn" data-action="install-app">⤓ Instalar app</button>' : '';
+  var iosInstallBtn = showIOSInstallHint ? '<button class="install-btn" data-action="ios-install-help">📲 Instalar no iPhone</button>' : '';
+
+  return '' +
+  '<div class="shell">' +
+    '<aside class="sidebar">' +
+      '<div class="brand">Salão <em>Agenda</em></div>' +
+      '<nav class="nav">'+navHTML+'</nav>' +
+      '<div class="sidebar-foot">' +
+        '<div class="who"><strong>'+escapeHTML(me?me.name:'')+'</strong>conectado(a)</div>' +
+        installBtn +
+        iosInstallBtn +
+        '<button class="logout-btn" data-action="logout">Sair</button>' +
+      '</div>' +
+    '</aside>' +
+    '<main class="main">'+content+'</main>' +
+  '</div>' +
+  '<nav class="mobile-tabs">'+navHTML+'</nav>';
+}
+
+/* ============ agenda tab ============ */
+function renderAgenda(){
+  var dayApps = STATE.appointments.filter(function(a){ return a.date === ui.date; });
+  if(ui.agendaFilter !== 'all') dayApps = dayApps.filter(function(a){ return a.attendantId === ui.agendaFilter; });
+  dayApps.sort(function(a,b){ return a.time.localeCompare(b.time); });
+
+  var total = dayApps.length;
+  var concl = dayApps.filter(function(a){return a.status==='concluido';}).length;
+  var pend = dayApps.filter(function(a){return a.status==='pendente';}).length;
+
+  var visibleApps = dayApps;
+  if(ui.agendaStatusFilter === 'pendentes') visibleApps = dayApps.filter(function(a){ return a.status==='pendente'; });
+  else if(ui.agendaStatusFilter === 'concluidos') visibleApps = dayApps.filter(function(a){ return a.status==='concluido'; });
+
+  var filterOpts = '<option value="all">Todos os atendentes</option>' + STATE.attendants.map(function(a){
+    return '<option value="'+a.id+'"'+(ui.agendaFilter===a.id?' selected':'')+'>'+escapeHTML(a.name)+'</option>';
+  }).join('');
+
+  var statusOpts = [
+    ['pendentes','Pendentes'],
+    ['concluidos','Concluídos'],
+    ['todos','Todos']
+  ].map(function(o){ return '<option value="'+o[0]+'"'+(ui.agendaStatusFilter===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('');
+
+  var list = visibleApps.length ? visibleApps.map(renderApptRow).join('') :
+    '<div class="empty">'+(ui.agendaStatusFilter==='concluidos'?'Nenhum agendamento concluído nesta data.':'Nenhum agendamento para esta data.')+'</div>';
+
+  return '' +
+  '<div class="topbar">' +
+    '<div><h1>Agenda</h1><div class="topbar-sub">'+formatDateLong(ui.date)+'</div></div>' +
+    '<div class="topbar-actions">' +
+      '<select class="field" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:var(--surface)" data-action="agenda-status-filter">'+statusOpts+'</select>' +
+      '<select class="field" style="border:1px solid var(--border);border-radius:999px;padding:8px 12px;background:var(--surface)" data-action="agenda-filter">'+filterOpts+'</select>' +
+      '<button class="btn btn-primary" data-action="new-appointment">+ Novo agendamento</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="day-nav">' +
+    '<button class="btn btn-ghost btn-sm" data-action="day-prev">← anterior</button>' +
+    '<button class="btn btn-ghost btn-sm" data-action="day-today">hoje</button>' +
+    '<button class="btn btn-ghost btn-sm" data-action="day-next">próximo →</button>' +
+    '<input type="date" value="'+ui.date+'" data-action="agenda-date">' +
+  '</div>' +
+  '<div class="stat-row">' +
+    '<div class="stat"><div class="num tabular">'+total+'</div><div class="lbl">Agendamentos</div></div>' +
+    '<div class="stat"><div class="num tabular">'+concl+'</div><div class="lbl">Concluídos</div></div>' +
+    '<div class="stat"><div class="num tabular">'+pend+'</div><div class="lbl">Pendentes</div></div>' +
+  '</div>' +
+  '<div class="appt-list">'+list+'</div>';
+}
+
+function renderApptRow(a){
+  var client = byId(STATE.clients, a.clientId);
+  var service = byId(STATE.services, a.serviceId);
+  var att = byId(STATE.attendants, a.attendantId);
+  var statusBadge = '<span class="badge badge-'+a.status+'">'+(a.status==='concluido'?'Concluído':a.status==='cancelado'?'Cancelado':'Pendente')+'</span>';
+  var confirmingDelete = ui.confirm && ui.confirm.kind==='appointment' && ui.confirm.id===a.id;
+  return '' +
+  '<div class="appt '+a.status+'">' +
+    '<div class="appt-time tabular">'+a.time+'</div>' +
+    '<div class="appt-main" data-action="edit-appointment" data-id="'+a.id+'">' +
+      '<div class="appt-client">'+escapeHTML(client?client.name:'Cliente')+'</div>' +
+      '<div class="appt-service">'+escapeHTML(service?service.name:'Serviço')+'</div>' +
+      '<div class="appt-meta">' +
+        '<span class="badge badge-attendant">'+escapeHTML(att?att.name:'Removido(a)')+'</span>' +
+        statusBadge +
+      '</div>' +
+    '</div>' +
+    '<div class="appt-price tabular">'+formatBRL(a.price)+'</div>' +
+    '<div class="appt-actions">' +
+      '<button type="button" class="status-btn'+(a.status==='concluido'?' is-done':'')+'" data-action="toggle-concluido" data-id="'+a.id+'">'+(a.status==='concluido'?'✓ Concluído':'Concluído')+'</button>' +
+      '<button type="button" class="status-btn-delete" data-action="delete" data-kind="appointment" data-id="'+a.id+'">'+(confirmingDelete?'Confirmar exclusão':'Excluir')+'</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ============ disponibilidade tab (visão rápida e compacta, por dia) ============ */
+function renderAvailability(){
+  /* só "pendente" conta como ocupado — um atendimento já concluído não trava o horário */
+  var profFilter = ui.availProfessionFilter || 'all';
+  var filteredAtt = profFilter === 'all' ? STATE.attendants : STATE.attendants.filter(function(a){ return (a.professionType||'') === profFilter; });
+  var filteredAttIds = {};
+  filteredAtt.forEach(function(a){ filteredAttIds[a.id] = true; });
+
+  var dayApps = STATE.appointments.filter(function(a){ return a.date === ui.date && a.status === 'pendente'; });
+  if(profFilter !== 'all'){
+    dayApps = dayApps.filter(function(a){ return filteredAttIds[a.attendantId]; });
+  }
+
+  var viewToggle = '' +
+    '<div style="display:flex;gap:6px">' +
+      '<button type="button" class="btn btn-sm'+(ui.availView==='horario'?' btn-primary':' btn-ghost')+'" data-action="avail-view" data-view="horario">Por horário</button>' +
+      '<button type="button" class="btn btn-sm'+(ui.availView==='atendente'?' btn-primary':' btn-ghost')+'" data-action="avail-view" data-view="atendente">Por atendente</button>' +
+    '</div>';
+
+  var profOptions = {};
+  STATE.attendants.forEach(function(a){ profOptions[a.professionType || ''] = true; });
+  var profKeys = Object.keys(profOptions).sort(function(x,y){
+    if(x==='') return 1; if(y==='') return -1;
+    return x.localeCompare(y,'pt-BR',{sensitivity:'base'});
+  });
+  var profSelect = '<select data-action="avail-profession-filter"><option value="all">Todos os tipos</option>' +
+    profKeys.map(function(k){
+      var label = k === '' ? 'Não especificado' : k;
+      return '<option value="'+escapeHTML(k)+'"'+(profFilter===k?' selected':'')+'>'+escapeHTML(label)+'</option>';
+    }).join('') +
+  '</select>';
+
+  var body = ui.availView === 'atendente' ? renderAvailByAttendant(dayApps, filteredAtt) : renderAvailByTime(dayApps);
+
+  var blockedToday = STATE.blocks.filter(function(b){ return b.date === ui.date && filteredAttIds[b.attendantId]; });
+  var blockedBanner = '';
+  if(blockedToday.length){
+    var fullDayNames = [], partialDescs = [], seenFullDay = {};
+    blockedToday.forEach(function(b){
+      var a = byId(STATE.attendants, b.attendantId);
+      if(!a) return;
+      if(blockIsAllDay(b)){
+        if(!seenFullDay[a.id]){ fullDayNames.push(escapeHTML(a.name)); seenFullDay[a.id] = true; }
+      }
+    });
+    blockedToday.forEach(function(b){
+      var a = byId(STATE.attendants, b.attendantId);
+      if(!a || blockIsAllDay(b) || seenFullDay[a.id]) return;
+      partialDescs.push(escapeHTML(a.name)+' ('+b.startTime+'–'+b.endTime+')');
+    });
+    var bannerLines = [];
+    if(fullDayNames.length) bannerLines.push('🚫 Indisponível o dia todo: '+fullDayNames.join(', '));
+    if(partialDescs.length) bannerLines.push('🕑 Indisponível em horário específico: '+partialDescs.join(', '));
+    if(bannerLines.length) blockedBanner = '<div class="avail-blocked-banner">'+bannerLines.join('<br>')+'</div>';
+  }
+
+  return '' +
+  '<div class="topbar">' +
+    '<div><h1>Disponibilidade</h1><div class="topbar-sub">'+formatDateLong(ui.date)+' · veja rápido quem está livre</div></div>' +
+    '<div class="topbar-actions">'+viewToggle+'</div>' +
+  '</div>' +
+  '<div class="day-nav">' +
+    '<button class="btn btn-ghost btn-sm" data-action="day-prev">← anterior</button>' +
+    '<button class="btn btn-ghost btn-sm" data-action="day-today">hoje</button>' +
+    '<button class="btn btn-ghost btn-sm" data-action="day-next">próximo →</button>' +
+    '<input type="date" value="'+ui.date+'" data-action="agenda-date">' +
+  '</div>' +
+  '<div class="field" style="max-width:260px"><label>Filtrar por tipo de profissional</label>'+profSelect+'</div>' +
+  blockedBanner +
+  body;
+}
+
+function renderAvailByTime(dayApps){
+  var sorted = dayApps.slice().sort(function(a,b){
+    var t = a.time.localeCompare(b.time);
+    if(t !== 0) return t;
+    var attA = byId(STATE.attendants, a.attendantId), attB = byId(STATE.attendants, b.attendantId);
+    return (attA?attA.name:'').localeCompare(attB?attB.name:'','pt-BR',{sensitivity:'base'});
+  });
+  if(!sorted.length){
+    return '<div class="empty">Nenhum horário ocupado nesse dia — todo mundo livre.</div>';
+  }
+  var rows = sorted.map(function(a){
+    var att = byId(STATE.attendants, a.attendantId);
+    var client = byId(STATE.clients, a.clientId);
+    var service = byId(STATE.services, a.serviceId);
+    return '<tr>' +
+      '<td class="tabular" style="white-space:nowrap">'+a.time+'</td>' +
+      '<td>'+escapeHTML(att?att.name:'Removido(a)')+'</td>' +
+      '<td>'+escapeHTML(client?client.name:'Cliente')+'</td>' +
+      '<td>'+escapeHTML(service?service.name:'Serviço')+'</td>' +
+    '</tr>';
+  }).join('');
+  return '<div class="table-wrap"><table><thead><tr>' +
+    '<th>Horário</th><th>Atendente</th><th>Cliente</th><th>Serviço</th>' +
+  '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function renderAvailByAttendant(dayApps, attList){
+  var sortedAtt = (attList || STATE.attendants).slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||'','pt-BR',{sensitivity:'base'}); });
+  if(!sortedAtt.length){
+    return '<div class="empty">Nenhum atendente encontrado para esse filtro.</div>';
+  }
+  var cols = sortedAtt.map(function(att){
+    var hers = dayApps.filter(function(a){ return a.attendantId===att.id; }).sort(function(a,b){ return a.time.localeCompare(b.time); });
+    var dayBlocks = findBlocksForDay(att.id, ui.date);
+    var allDayBlock = dayBlocks.find(blockIsAllDay);
+    var timeBlocks = dayBlocks.filter(function(b){ return !blockIsAllDay(b); }).sort(function(a,b){ return (a.startTime||'').localeCompare(b.startTime||''); });
+
+    function slotChip(a){
+      var client = byId(STATE.clients, a.clientId);
+      var service = byId(STATE.services, a.serviceId);
+      var hitsBlock = timeBlocks.some(function(b){ return a.time >= b.startTime && a.time < b.endTime; });
+      var cls = hitsBlock ? 'avail-slot avail-slot-warn' : 'avail-slot';
+      return '<span class="'+cls+'">'+(hitsBlock?'⚠ ':'')+'<b>'+a.time+'</b> — '+escapeHTML(client?client.name:'Cliente')+(service?' ('+escapeHTML(service.name)+')':'')+'</span>';
+    }
+
+    var slotsHTML, toggleBtn;
+    toggleBtn = allDayBlock ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-action="block-attendant" data-id="'+att.id+'">Marcar indisponível</button>';
+
+    if(allDayBlock){
+      slotsHTML = '' +
+        '<div class="avail-blocked-badge">🚫 Indisponível o dia todo</div>' +
+        '<button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" data-action="remove-block" data-id="'+allDayBlock.id+'">Remover bloqueio</button>' +
+        (hers.length ? '<div class="hint" style="color:var(--danger-text);margin:8px 0 6px">Atenção: ela já tem '+hers.length+' agendamento(s) marcado(s) nesse dia.</div>'+hers.map(slotChip).join('') : '');
+    } else {
+      var chips = timeBlocks.map(function(b){
+        return '<div class="avail-block-chip">🚫 <b>'+b.startTime+'–'+b.endTime+'</b><button type="button" data-action="remove-block" data-id="'+b.id+'" title="Remover">✕</button></div>';
+      }).join('');
+      if(!hers.length && !timeBlocks.length){
+        slotsHTML = chips + '<span class="avail-free">Livre o dia todo</span>';
+      } else if(!hers.length){
+        slotsHTML = chips + '<div class="hint">Sem agendamentos no resto do dia.</div>';
+      } else {
+        slotsHTML = chips + hers.map(slotChip).join('');
+      }
+    }
+
+    return '' +
+    '<div class="avail-col'+((allDayBlock||timeBlocks.length)?' avail-col-blocked':'')+'">' +
+      '<div class="avail-col-head">' +
+        '<div class="avail-col-name">'+escapeHTML(att.name)+'</div>' +
+        (att.professionType ? '<div class="avail-col-prof">'+escapeHTML(att.professionType)+'</div>' : '') +
+      '</div>' +
+      slotsHTML +
+      '<div style="margin-top:10px">'+toggleBtn+'</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="avail-board">'+cols+'</div>';
+}
+
+/* ============ clientes tab ============ */
+function renderClients(){
+  var q = (ui.clientSearch||'').trim().toLowerCase();
+  var sorted = STATE.clients.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||'','pt-BR',{sensitivity:'base'}); });
+  var filtered = q ? sorted.filter(function(c){
+    return (c.name||'').toLowerCase().indexOf(q) !== -1 || (c.phone||'').toLowerCase().indexOf(q) !== -1;
+  }) : sorted;
+
+  var rows = filtered.length ? filtered.map(function(c){
+    return '<div class="list-item">' +
+      '<div><div class="name">'+escapeHTML(c.name)+'</div><div class="sub">'+escapeHTML(c.phone||'sem telefone')+(c.notes?' · '+escapeHTML(c.notes):'')+'</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn btn-ghost btn-sm" data-action="edit-client" data-id="'+c.id+'">Editar</button>' +
+        renderDeleteBtn('client', c.id) +
+      '</div>' +
+    '</div>';
+  }).join('') : '<div class="empty">'+(q?'Nenhum cliente encontrado para "'+escapeHTML(ui.clientSearch)+'".':'Nenhum cliente cadastrado ainda.')+'</div>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Clientes</h1><div class="topbar-sub">'+STATE.clients.length+' cadastrados</div></div>' +
+    '<div class="topbar-actions"><button class="btn btn-primary" data-action="new-client">+ Novo cliente</button></div>' +
+  '</div>' +
+  '<div class="field" style="max-width:320px"><input type="search" placeholder="Buscar cliente pelo nome ou telefone..." value="'+escapeHTML(ui.clientSearch||'')+'" data-action="client-search"></div>' +
+  '<div class="card">'+rows+'</div>';
+}
+
+/* ============ servicos tab ============ */
+function renderServices(){
+  var q = (ui.serviceSearch||'').trim().toLowerCase();
+  var sorted = STATE.services.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||'','pt-BR',{sensitivity:'base'}); });
+  var filtered = q ? sorted.filter(function(s){ return (s.name||'').toLowerCase().indexOf(q) !== -1; }) : sorted;
+
+  var rows = filtered.length ? filtered.map(function(s){
+    return '<div class="list-item">' +
+      '<div><div class="name">'+escapeHTML(s.name)+'</div><div class="sub tabular">'+formatBRL(s.price)+'</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn btn-ghost btn-sm" data-action="edit-service" data-id="'+s.id+'">Editar</button>' +
+        renderDeleteBtn('service', s.id) +
+      '</div>' +
+    '</div>';
+  }).join('') : '<div class="empty">'+(q?'Nenhum serviço encontrado para "'+escapeHTML(ui.serviceSearch)+'".':'Nenhum serviço cadastrado ainda.')+'</div>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Serviços</h1><div class="topbar-sub">preços usados ao criar um agendamento</div></div>' +
+    '<div class="topbar-actions"><button class="btn btn-primary" data-action="new-service">+ Novo serviço</button></div>' +
+  '</div>' +
+  '<div class="field" style="max-width:320px"><input type="search" placeholder="Buscar serviço pelo nome..." value="'+escapeHTML(ui.serviceSearch||'')+'" data-action="service-search"></div>' +
+  '<div class="card">'+rows+'</div>';
+}
+
+/* ============ atendentes tab ============ */
+function renderAttendants(){
+  var rows = STATE.attendants.length ? STATE.attendants.map(function(a){
+    var mine = a.id === ui.currentAttendant ? ' <span class="badge badge-attendant">você</span>' : '';
+    var profSub = a.professionType ? escapeHTML(a.professionType) : 'Tipo não especificado';
+    return '<div class="list-item">' +
+      '<div><div class="name">'+escapeHTML(a.name)+mine+'</div><div class="sub">'+profSub+'</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button class="btn btn-ghost btn-sm" data-action="view-attendant-report" data-id="'+a.id+'">Meu relatório</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="edit-attendant" data-id="'+a.id+'">Editar</button>' +
+        renderDeleteBtn('attendant', a.id) +
+      '</div>' +
+    '</div>';
+  }).join('') : '<div class="empty">Nenhum atendente cadastrado.</div>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Atendentes</h1><div class="topbar-sub">quem pode entrar na agenda</div></div>' +
+    '<div class="topbar-actions"><button class="btn btn-primary" data-action="new-attendant">+ Novo atendente</button></div>' +
+  '</div>' +
+  '<div class="card">'+rows+'</div>';
+}
+
+/* ============ relatório tab (protegido por PIN da dona) ============ */
+function renderReport(){
+  if(!ui.reportUnlocked) return renderReportGate();
+
+  var attOpts = '<option value="all">Todos os atendentes</option>' + STATE.attendants.map(function(a){
+    return '<option value="'+a.id+'"'+(ui.reportAttendant===a.id?' selected':'')+'>'+escapeHTML(a.name)+'</option>';
+  }).join('');
+
+  var from = ui.reportFrom, to = ui.reportTo;
+  var pool = STATE.attendants.filter(function(a){ return ui.reportAttendant==='all' || a.id===ui.reportAttendant; });
+
+  function rowFor(attId, attName){
+    var apps = STATE.appointments.filter(function(ap){ return ap.attendantId===attId && ap.date>=from && ap.date<=to; });
+    var concl = apps.filter(function(ap){return ap.status==='concluido';});
+    var canc = apps.filter(function(ap){return ap.status==='cancelado';});
+    var pend = apps.filter(function(ap){return ap.status==='pendente';});
+    var uniqueClients = new Set(concl.map(function(ap){return ap.clientId;})).size;
+    var faturado = concl.reduce(function(s,ap){return s+(Number(ap.price)||0);},0);
+    return {name:attName, total:apps.length, concl:concl.length, canc:canc.length, pend:pend.length, uniqueClients:uniqueClients, faturado:faturado};
+  }
+
+  var rows = pool.map(function(a){ return rowFor(a.id, a.name); });
+  var knownIds = STATE.attendants.map(function(a){return a.id;});
+  if(ui.reportAttendant==='all'){
+    var orphanApps = STATE.appointments.filter(function(ap){ return knownIds.indexOf(ap.attendantId)===-1 && ap.date>=from && ap.date<=to; });
+    if(orphanApps.length){
+      var oconcl = orphanApps.filter(function(ap){return ap.status==='concluido';});
+      var ocanc = orphanApps.filter(function(ap){return ap.status==='cancelado';});
+      var opend = orphanApps.filter(function(ap){return ap.status==='pendente';});
+      rows.push({name:'Atendente removido(a)', total:orphanApps.length, concl:oconcl.length, canc:ocanc.length, pend:opend.length,
+        uniqueClients:new Set(oconcl.map(function(ap){return ap.clientId;})).size,
+        faturado:oconcl.reduce(function(s,ap){return s+(Number(ap.price)||0);},0)});
+    }
+  }
+
+  var totalFaturado = rows.reduce(function(s,r){return s+r.faturado;},0);
+  var totalConcl = rows.reduce(function(s,r){return s+r.concl;},0);
+
+  var tableRows = rows.length ? rows.map(function(r){
+    return '<tr><td>'+escapeHTML(r.name)+'</td><td class="tabular">'+r.total+'</td><td class="tabular">'+r.concl+'</td>' +
+      '<td class="tabular">'+r.canc+'</td><td class="tabular">'+r.pend+'</td><td class="tabular">'+r.uniqueClients+'</td>' +
+      '<td class="tabular">'+formatBRL(r.faturado)+'</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="empty">Sem dados no período selecionado.</td></tr>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Relatório</h1><div class="topbar-sub">atendimentos por atendente e período</div></div>' +
+    '<div class="topbar-actions">' +
+      '<button class="btn btn-ghost btn-sm" data-action="change-owner-pin">Trocar PIN</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="report-lock">🔒 Bloquear</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="row-3" style="margin-bottom:18px">' +
+    '<div class="field" style="margin-bottom:0"><label>Atendente</label><select data-action="report-attendant">'+attOpts+'</select></div>' +
+    '<div class="field" style="margin-bottom:0"><label>De</label><input type="date" value="'+from+'" data-action="report-from"></div>' +
+    '<div class="field" style="margin-bottom:0"><label>Até</label><input type="date" value="'+to+'" data-action="report-to"></div>' +
+  '</div>' +
+  '<div class="stat-row">' +
+    '<div class="stat"><div class="num tabular">'+totalConcl+'</div><div class="lbl">Atendimentos concluídos</div></div>' +
+    '<div class="stat"><div class="num tabular">'+formatBRL(totalFaturado)+'</div><div class="lbl">Total faturado</div></div>' +
+  '</div>' +
+  '<div class="table-wrap"><table><thead><tr>' +
+    '<th>Atendente</th><th>Total</th><th>Concluídos</th><th>Cancelados</th><th>Pendentes</th><th>Clientes únicos</th><th>Faturado</th>' +
+  '</tr></thead><tbody>'+tableRows+'</tbody></table></div>';
+}
+
+function renderReportGate(){
+  var hasOwnerPin = STATE.settings && STATE.settings.ownerPin;
+
+  if(!hasOwnerPin){
+    return '' +
+    '<div class="topbar"><div><h1>Relatório</h1><div class="topbar-sub">crie um PIN para proteger o acesso</div></div></div>' +
+    '<div class="login-card" style="margin:0;max-width:380px;text-align:left">' +
+      '<form id="form-owner-pin-setup" class="card" style="padding:22px">' +
+        '<div class="field"><label>Crie o PIN da dona</label><input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autofocus></div>' +
+        '<div class="hint">Esse PIN protege o relatório com os valores de todas as atendentes — só quem souber esse PIN consegue abrir esta aba depois.</div>' +
+        '<button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Criar PIN e continuar</button>' +
+      '</form>' +
+    '</div>';
+  }
+
+  var dots = [0,1,2,3].map(function(i){
+    var cls = 'pin-dot' + (ui.reportPinError ? ' err' : (i < ui.reportPinDraft.length ? ' filled' : ''));
+    return '<div class="'+cls+'"></div>';
+  }).join('');
+  var keys = [1,2,3,4,5,6,7,8,9].map(function(n){
+    return '<button class="pin-key" data-action="report-pin-digit" data-digit="'+n+'">'+n+'</button>';
+  }).join('') + '<span></span>' +
+    '<button class="pin-key" data-action="report-pin-digit" data-digit="0">0</button>' +
+    '<button class="pin-key wide" data-action="report-pin-clear">apagar</button>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Relatório</h1><div class="topbar-sub">acesso restrito à dona do salão</div></div></div>' +
+  '<div class="login-card" style="margin:30px auto 0;max-width:380px">' +
+    '<div class="login-sub">Digite o PIN da dona para ver os valores de todas as atendentes</div>' +
+    '<div class="pin-display">'+dots+'</div>' +
+    '<div class="pin-pad">'+keys+'</div>' +
+  '</div>';
+}
+
+function renderOwnerPinChangeForm(){
+  return '' +
+  '<form id="form-owner-pin-change">' +
+    '<div class="modal-head"><h2>Trocar PIN da dona</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="field"><label>Novo PIN (4 dígitos)</label><input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autofocus></div>' +
+    '<div class="modal-foot"><span></span><button type="submit" class="btn btn-primary">Salvar</button></div>' +
+  '</form>';
+}
+
+/* ============ relatório pessoal de uma atendente (protegido pelo PIN dela) ============ */
+function renderAttendantReportModal(m){
+  var att = byId(STATE.attendants, m.id);
+  var attName = att ? att.name : '';
+
+  if(!m.unlocked){
+    var dots = [0,1,2,3].map(function(i){
+      var cls = 'pin-dot' + (m.pinError ? ' err' : (i < m.pinDraft.length ? ' filled' : ''));
+      return '<div class="'+cls+'"></div>';
+    }).join('');
+    var keys = [1,2,3,4,5,6,7,8,9].map(function(n){
+      return '<button class="pin-key" data-action="attreport-pin-digit" data-digit="'+n+'">'+n+'</button>';
+    }).join('') + '<span></span>' +
+      '<button class="pin-key" data-action="attreport-pin-digit" data-digit="0">0</button>' +
+      '<button class="pin-key wide" data-action="attreport-pin-clear">apagar</button>';
+    return '' +
+    '<div class="modal-head"><h2>PIN de '+escapeHTML(attName)+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="login-sub" style="margin:0 0 10px">Só '+escapeHTML(attName||'ela')+' pode ver esse relatório — digite o PIN dela para continuar.</div>' +
+    '<div class="pin-display">'+dots+'</div>' +
+    '<div class="pin-pad">'+keys+'</div>';
+  }
+
+  var apps = STATE.appointments.filter(function(ap){ return ap.attendantId===m.id && ap.date>=m.from && ap.date<=m.to; });
+  var concl = apps.filter(function(ap){return ap.status==='concluido';});
+  var pend = apps.filter(function(ap){return ap.status==='pendente';});
+  var uniqueClients = new Set(concl.map(function(ap){return ap.clientId;})).size;
+  var faturado = concl.reduce(function(s,ap){return s+(Number(ap.price)||0);},0);
+
+  return '' +
+  '<div class="modal-head"><h2>Relatório de '+escapeHTML(attName)+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+  '<div class="row-2" style="margin-bottom:14px">' +
+    '<div class="field" style="margin-bottom:0"><label>De</label><input type="date" value="'+m.from+'" data-action="attreport-from"></div>' +
+    '<div class="field" style="margin-bottom:0"><label>Até</label><input type="date" value="'+m.to+'" data-action="attreport-to"></div>' +
+  '</div>' +
+  '<div class="stat-row">' +
+    '<div class="stat"><div class="num tabular">'+apps.length+'</div><div class="lbl">Agendamentos</div></div>' +
+    '<div class="stat"><div class="num tabular">'+concl.length+'</div><div class="lbl">Concluídos</div></div>' +
+    '<div class="stat"><div class="num tabular">'+pend.length+'</div><div class="lbl">Pendentes</div></div>' +
+    '<div class="stat"><div class="num tabular">'+uniqueClients+'</div><div class="lbl">Clientes únicos</div></div>' +
+  '</div>' +
+  '<div class="stat" style="margin-top:10px"><div class="num tabular">'+formatBRL(faturado)+'</div><div class="lbl">Faturado (concluídos)</div></div>' +
+  '<div class="modal-foot"><span></span><button type="button" class="btn btn-primary" data-action="close-modal">Fechar</button></div>';
+}
+
+/* ============ despesas (acesso restrito à dona, mesmo PIN do relatório) ============ */
+function renderExpenses(){
+  if(!ui.expensesUnlocked) return renderExpensesGate();
+
+  var from = ui.expensesFrom, to = ui.expensesTo;
+  var typeFilter = ui.expenseTypeFilter || 'all';
+
+  var inRange = STATE.expenses.filter(function(e){ return e.date >= from && e.date <= to; });
+  var filtered = typeFilter === 'all' ? inRange : inRange.filter(function(e){ return e.type === typeFilter; });
+
+  var sorted = filtered.slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+
+  var totalDespesas = filtered.reduce(function(s,e){ return s+(Number(e.amount)||0); }, 0);
+  var totalFixas = inRange.filter(function(e){return e.type==='fixa';}).reduce(function(s,e){return s+(Number(e.amount)||0);},0);
+  var totalVariaveis = inRange.filter(function(e){return e.type==='variavel';}).reduce(function(s,e){return s+(Number(e.amount)||0);},0);
+
+  var faturado = STATE.appointments.filter(function(a){
+    return a.status==='concluido' && a.date>=from && a.date<=to;
+  }).reduce(function(s,a){ return s+(Number(a.price)||0); }, 0);
+
+  var lucro = faturado - totalDespesas;
+  var lucroColor = lucro >= 0 ? 'var(--success-text)' : 'var(--danger-text)';
+
+  var typeOpts = '' +
+    '<option value="all"'+(typeFilter==='all'?' selected':'')+'>Todas</option>' +
+    '<option value="fixa"'+(typeFilter==='fixa'?' selected':'')+'>Fixas</option>' +
+    '<option value="variavel"'+(typeFilter==='variavel'?' selected':'')+'>Variáveis</option>';
+
+  var rows = sorted.length ? sorted.map(function(e){
+    var typeBadge = e.type==='fixa'
+      ? '<span class="badge badge-fixa">Fixa</span>'
+      : '<span class="badge badge-variavel">Variável</span>';
+    return '<tr>' +
+      '<td class="tabular" style="white-space:nowrap">'+formatDateShort(e.date)+'</td>' +
+      '<td>'+escapeHTML(e.description)+'</td>' +
+      '<td>'+typeBadge+'</td>' +
+      '<td class="tabular">'+formatBRL(e.amount)+'</td>' +
+      '<td><div style="display:flex;gap:6px">' +
+        '<button class="btn btn-ghost btn-sm" data-action="edit-expense" data-id="'+e.id+'">Editar</button>' +
+        renderDeleteBtn('expense', e.id) +
+      '</div></td>' +
+    '</tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">Nenhuma despesa nesse período.</td></tr>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Despesas</h1><div class="topbar-sub">acesso restrito à dona · cruza com o faturamento do período</div></div>' +
+    '<div class="topbar-actions">' +
+      '<button class="btn btn-primary" data-action="new-expense">+ Nova despesa</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="expenses-lock">🔒 Bloquear</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="row-3" style="margin-bottom:18px">' +
+    '<div class="field" style="margin-bottom:0"><label>Tipo</label><select data-action="expense-type-filter">'+typeOpts+'</select></div>' +
+    '<div class="field" style="margin-bottom:0"><label>De</label><input type="date" value="'+from+'" data-action="expenses-from"></div>' +
+    '<div class="field" style="margin-bottom:0"><label>Até</label><input type="date" value="'+to+'" data-action="expenses-to"></div>' +
+  '</div>' +
+  '<div class="stat-row">' +
+    '<div class="stat"><div class="num tabular">'+formatBRL(faturado)+'</div><div class="lbl">Faturamento (concluídos)</div></div>' +
+    '<div class="stat"><div class="num tabular">'+formatBRL(totalDespesas)+'</div><div class="lbl">Despesas no filtro</div></div>' +
+    '<div class="stat"><div class="num tabular" style="color:'+lucroColor+'">'+formatBRL(lucro)+'</div><div class="lbl">Lucro (faturamento − despesas)</div></div>' +
+  '</div>' +
+  '<div class="stat-row">' +
+    '<div class="stat"><div class="num tabular">'+formatBRL(totalFixas)+'</div><div class="lbl">Despesas fixas no período</div></div>' +
+    '<div class="stat"><div class="num tabular">'+formatBRL(totalVariaveis)+'</div><div class="lbl">Despesas variáveis no período</div></div>' +
+  '</div>' +
+  '<div class="table-wrap"><table><thead><tr>' +
+    '<th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th></th>' +
+  '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function renderExpensesGate(){
+  var hasOwnerPin = STATE.settings && STATE.settings.ownerPin;
+
+  if(!hasOwnerPin){
+    return '' +
+    '<div class="topbar"><div><h1>Despesas</h1><div class="topbar-sub">crie o PIN da dona para proteger o acesso</div></div></div>' +
+    '<div class="login-card" style="margin:0;max-width:380px;text-align:left">' +
+      '<form id="form-owner-pin-setup" class="card" style="padding:22px">' +
+        '<div class="field"><label>Crie o PIN da dona</label><input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" autofocus></div>' +
+        '<div class="hint">Esse mesmo PIN protege o Relatório e as Despesas — só quem souber esse PIN consegue ver os valores do salão.</div>' +
+        '<button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Criar PIN e continuar</button>' +
+      '</form>' +
+    '</div>';
+  }
+
+  var dots = [0,1,2,3].map(function(i){
+    var cls = 'pin-dot' + (ui.expensesPinError ? ' err' : (i < ui.expensesPinDraft.length ? ' filled' : ''));
+    return '<div class="'+cls+'"></div>';
+  }).join('');
+  var keys = [1,2,3,4,5,6,7,8,9].map(function(n){
+    return '<button class="pin-key" data-action="expenses-pin-digit" data-digit="'+n+'">'+n+'</button>';
+  }).join('') + '<span></span>' +
+    '<button class="pin-key" data-action="expenses-pin-digit" data-digit="0">0</button>' +
+    '<button class="pin-key wide" data-action="expenses-pin-clear">apagar</button>';
+
+  return '' +
+  '<div class="topbar"><div><h1>Despesas</h1><div class="topbar-sub">acesso restrito à dona do salão</div></div></div>' +
+  '<div class="login-card" style="margin:30px auto 0;max-width:380px">' +
+    '<div class="login-sub">Digite o PIN da dona para ver e registrar as despesas</div>' +
+    '<div class="pin-display">'+dots+'</div>' +
+    '<div class="pin-pad">'+keys+'</div>' +
+  '</div>';
+}
+
+function renderExpenseForm(id){
+  var ex = id ? byId(STATE.expenses, id) : null;
+  return '' +
+  '<form id="form-expense" data-id="'+(id||'')+'">' +
+    '<div class="modal-head"><h2>'+(ex?'Editar despesa':'Nova despesa')+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="field"><label>Descrição</label><input name="description" required placeholder="Ex.: Aluguel, produtos, energia..." value="'+escapeHTML(ex?ex.description:'')+'"></div>' +
+    '<div class="row-2">' +
+      '<div class="field"><label>Valor</label><input name="amount" type="number" step="0.01" min="0" required value="'+(ex?ex.amount:'')+'"></div>' +
+      '<div class="field"><label>Data</label><input type="date" name="date" required value="'+(ex?ex.date:ui.date)+'"></div>' +
+    '</div>' +
+    '<div class="field"><label>Tipo</label>' +
+      '<div class="status-toggle">' +
+        '<label class="check-row"><input type="radio" name="type" value="fixa" '+(!ex||ex.type==='fixa'?'checked':'')+'> Fixa</label>' +
+        '<label class="check-row"><input type="radio" name="type" value="variavel" '+(ex&&ex.type==='variavel'?'checked':'')+'> Variável</label>' +
+      '</div>' +
+      '<div class="hint">Fixa: se repete todo mês (aluguel, assinaturas...). Variável: compra ou gasto pontual.</div>' +
+    '</div>' +
+    '<div class="modal-foot">' +
+      (ex ? '<button type="button" class="btn btn-ghost" data-action="delete-in-modal" data-kind="expense" data-id="'+id+'">'+(ui.confirm&&ui.confirm.kind==='expense'&&ui.confirm.id===id?'Confirmar exclusão':'Excluir')+'</button>' : '<span></span>') +
+      '<button type="submit" class="btn btn-primary">Salvar</button>' +
+    '</div>' +
+  '</form>';
+}
+
+/* ============ delete confirm buttons ============ */
+function renderDeleteBtn(kind, id){
+  var confirming = ui.confirm && ui.confirm.kind===kind && ui.confirm.id===id;
+  var label = confirming ? 'Confirmar exclusão' : 'Excluir';
+  var cls = confirming ? 'btn btn-danger btn-sm' : 'btn btn-ghost btn-sm';
+  return '<button class="'+cls+'" data-action="delete" data-kind="'+kind+'" data-id="'+id+'">'+label+'</button>';
+}
+
+/* ============ modal ============ */
+function renderModal(){
+  var m = ui.modal;
+  var body = '';
+  if(m.type==='appointment') body = renderApptForm(m.id, m.override);
+  else if(m.type==='client') body = renderClientForm(m.id);
+  else if(m.type==='service') body = renderServiceForm(m.id);
+  else if(m.type==='attendant') body = renderAttendantForm(m.id);
+  else if(m.type==='ios-install') body = renderIOSInstallHelp();
+  else if(m.type==='confirm-conflict') body = renderConflictConfirm(m);
+  else if(m.type==='confirm-blocked') body = renderBlockedConfirm(m);
+  else if(m.type==='block-attendant') body = renderBlockForm(m);
+  else if(m.type==='attendant-report') body = renderAttendantReportModal(m);
+  else if(m.type==='owner-pin-change') body = renderOwnerPinChangeForm();
+  else if(m.type==='expense') body = renderExpenseForm(m.id);
+  return '<div class="overlay" data-action="overlay-close">' +
+    '<div class="modal" data-stop="1">'+body+'</div>' +
+  '</div>';
+}
+
+function renderIOSInstallHelp(){
+  return '' +
+  '<div class="modal-head"><h2>Instalar no iPhone</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+  '<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:14px;font-size:.92rem">' +
+    '<li>Confira se você está usando o <strong>Safari</strong> (não funciona pelo navegador de dentro do WhatsApp/Instagram).</li>' +
+    '<li>Toque no ícone de <strong>Compartilhar</strong> — o quadrado com uma seta pra cima, na barra de baixo da tela.</li>' +
+    '<li>Deslize a lista de opções e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>' +
+    '<li>Toque em <strong>"Adicionar"</strong> no canto superior direito.</li>' +
+  '</ol>' +
+  '<div class="hint" style="margin-top:16px">Pronto — um ícone da agenda aparece na tela inicial, como um app de verdade.</div>' +
+  '<div class="modal-foot"><span></span><button type="button" class="btn btn-primary" data-action="close-modal">Entendi</button></div>';
+}
+
+function svcNameById(id){ var s = byId(STATE.services, id); return s ? s.name : ''; }
+
+function renderApptForm(id, override){
+  var editing = id ? STATE.appointments.find(function(a){return a.id===id;}) : null;
+  var client = editing ? byId(STATE.clients, editing.clientId) : null;
+  var sortedServices = STATE.services.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||'','pt-BR',{sensitivity:'base'}); });
+  var serviceDatalist = '<datalist id="service-suggest">' + sortedServices.map(function(s){
+    return '<option value="'+escapeHTML(s.name)+'">';
+  }).join('') + '</datalist>';
+  var attOpts = STATE.attendants.map(function(a){
+    var sel = override ? override.attendantId===a.id : (editing ? (editing.attendantId===a.id) : (a.id===ui.currentAttendant));
+    return '<option value="'+a.id+'"'+(sel?' selected':'')+'>'+escapeHTML(a.name)+'</option>';
+  }).join('');
+  var sortedClients = STATE.clients.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||'','pt-BR',{sensitivity:'base'}); });
+  var clientDatalist = '<datalist id="client-suggest">' + sortedClients.map(function(c){
+    return '<option value="'+escapeHTML(c.name)+'">';
+  }).join('') + '</datalist>';
+
+  var dateVal = override ? override.date : (editing ? editing.date : ui.date);
+  var timeVal = override ? override.time : (editing ? editing.time : nowHHMM());
+  var clientNameVal = override ? override.clientName : (client?client.name:'');
+  var clientPhoneVal = override ? override.clientPhone : (client?client.phone:'');
+  var serviceIdVal = override ? override.serviceId : (editing ? editing.serviceId : '');
+  var serviceNameVal = svcNameById(serviceIdVal);
+  var price = override ? override.price : (editing ? editing.price : (byId(STATE.services, serviceIdVal) ? byId(STATE.services, serviceIdVal).price : 0));
+  var clientNotesVal = override ? override.clientNotes : (client?client.notes:'');
+  var apptNotesVal = override ? override.apptNotes : (editing?editing.notes:'');
+  var concluidoChecked = override ? override.statusConcluido : (editing ? editing.status==='concluido' : false);
+
+  return '' +
+  '<form id="form-appointment" data-id="'+(id||'')+'">' +
+    '<div class="modal-head"><h2>'+(editing?'Editar agendamento':'Novo agendamento')+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="row-2">' +
+      '<div class="field"><label>Data</label><input type="date" name="date" required value="'+dateVal+'"></div>' +
+      '<div class="field"><label>Hora</label><input type="time" name="time" required value="'+timeVal+'"></div>' +
+    '</div>' +
+    '<div class="field"><label>Cliente</label><input name="clientName" required list="client-suggest" placeholder="Nome do cliente" value="'+escapeHTML(clientNameVal)+'">'+clientDatalist+'</div>' +
+    '<div class="row-2">' +
+      '<div class="field"><label>Telefone</label><input name="clientPhone" placeholder="(00) 00000-0000" value="'+escapeHTML(clientPhoneVal)+'"></div>' +
+      '<div class="field"><label>Serviço</label>' +
+        '<input name="serviceName" required list="service-suggest" placeholder="Digite para buscar o serviço" value="'+escapeHTML(serviceNameVal)+'" data-action="service-name-input">' +
+        '<input type="hidden" name="serviceId" value="'+serviceIdVal+'">' +
+        serviceDatalist +
+      '</div>' +
+    '</div>' +
+    '<div class="row-2">' +
+      '<div class="field"><label>Valor</label><input name="price" type="number" step="0.01" min="0" required value="'+price+'"></div>' +
+      '<div class="field"><label>Atendente</label><select name="attendantId">'+attOpts+'</select></div>' +
+    '</div>' +
+    '<div class="field"><label>Observações do cliente</label><textarea name="clientNotes" placeholder="Preferências, alergias a produtos...">'+escapeHTML(clientNotesVal)+'</textarea></div>' +
+    '<div class="field"><label>Observações do agendamento</label><textarea name="apptNotes" placeholder="Ex.: trazer referência de cor">'+escapeHTML(apptNotesVal)+'</textarea></div>' +
+    '<div class="field"><label>Status</label>' +
+      '<div class="status-toggle">' +
+        '<label class="check-row"><input type="checkbox" name="statusConcluido" '+(concluidoChecked?'checked':'')+'> Concluído</label>' +
+      '</div>' +
+    '</div>' +
+    '<div class="modal-foot">' +
+      (editing ? '<button type="button" class="btn btn-ghost" data-action="delete-in-modal" data-kind="appointment" data-id="'+id+'">'+(ui.confirm&&ui.confirm.kind==='appointment'&&ui.confirm.id===id?'Confirmar exclusão':'Excluir')+'</button>' : '<span></span>') +
+      '<button type="submit" class="btn btn-primary">Salvar</button>' +
+    '</div>' +
+  '</form>';
+}
+
+/* ============ conflito de horário ============ */
+function findConflicts(date, time, attendantId, excludeId){
+  return STATE.appointments.filter(function(a){
+    return a.id !== excludeId && a.date === date && a.time === time && a.attendantId === attendantId && a.status !== 'cancelado';
+  });
+}
+
+/* ============ indisponibilidade de atendente (dia de folga/falta, ou só um intervalo de horário) ============ */
+function blockIsAllDay(b){
+  /* bloqueios criados antes dessa funcionalidade não tinham o campo allDay — tratamos
+     como dia inteiro (era o único tipo que existia), mantendo o comportamento antigo. */
+  return b.allDay !== false;
+}
+function findBlocksForDay(attendantId, date){
+  return STATE.blocks.filter(function(b){ return b.attendantId === attendantId && b.date === date; });
+}
+function findAllDayBlock(attendantId, date){
+  return findBlocksForDay(attendantId, date).find(blockIsAllDay);
+}
+function findBlockCoveringTime(attendantId, date, time){
+  var blocks = findBlocksForDay(attendantId, date);
+  var allDay = blocks.find(blockIsAllDay);
+  if(allDay) return allDay;
+  return blocks.find(function(b){ return !blockIsAllDay(b) && b.startTime && b.endTime && time >= b.startTime && time < b.endTime; });
+}
+
+function proceedToSave(pending, existingId){
+  var conflicts = findConflicts(pending.date, pending.time, pending.attendantId, existingId);
+  if(conflicts.length){
+    ui.modal = {type:'confirm-conflict', id: existingId, pending: pending, conflicts: conflicts};
+    render();
+    return;
+  }
+  saveAppointment(pending, existingId);
+  ui.modal=null; clearTransient(); render();
+}
+
+function renderBlockedConfirm(m){
+  var att = byId(STATE.attendants, m.pending.attendantId);
+  var when = (m.block && !blockIsAllDay(m.block))
+    ? 'no horário das '+m.block.startTime+' às '+m.block.endTime+' do dia '+formatDateLong(m.pending.date)
+    : 'o dia inteiro '+formatDateLong(m.pending.date);
+  return '' +
+  '<div class="modal-head"><h2>Atendente indisponível</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+  '<div class="hint" style="margin:0 0 16px">' +
+    '<strong>'+escapeHTML(att?att.name:'Esta atendente')+'</strong> está marcada como indisponível '+when+
+    '. Tem certeza que quer agendar mesmo assim?' +
+  '</div>' +
+  '<div class="modal-foot">' +
+    '<button type="button" class="btn btn-ghost" data-action="blocked-back">Voltar e editar</button>' +
+    '<button type="button" class="btn btn-primary" data-action="blocked-keep">Agendar mesmo assim</button>' +
+  '</div>';
+}
+
+function renderBlockForm(m){
+  var att = byId(STATE.attendants, m.attendantId);
+  return '' +
+  '<form id="form-block" data-attendant-id="'+m.attendantId+'" data-date="'+m.date+'">' +
+    '<div class="modal-head"><h2>Marcar indisponível</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="hint" style="margin:0 0 14px"><strong>'+escapeHTML(att?att.name:'')+'</strong> — '+formatDateLong(m.date)+'</div>' +
+    '<div class="field"><label>Abrangência</label>' +
+      '<div class="status-toggle">' +
+        '<label class="check-row"><input type="radio" name="scope" value="dia" checked> Dia inteiro</label>' +
+        '<label class="check-row"><input type="radio" name="scope" value="horario"> Horário específico</label>' +
+      '</div>' +
+    '</div>' +
+    '<div class="row-2">' +
+      '<div class="field"><label>De</label><input type="time" name="startTime" value="09:00"></div>' +
+      '<div class="field"><label>Até</label><input type="time" name="endTime" value="10:00"></div>' +
+    '</div>' +
+    '<div class="hint">Esses horários só valem se "Horário específico" estiver marcado acima.</div>' +
+    '<div class="modal-foot"><span></span><button type="submit" class="btn btn-primary">Marcar indisponível</button></div>' +
+  '</form>';
+}
+
+function renderConflictConfirm(m){
+  var p = m.pending;
+  var att = byId(STATE.attendants, p.attendantId);
+  var items = m.conflicts.map(function(a){
+    var c = byId(STATE.clients, a.clientId);
+    var s = byId(STATE.services, a.serviceId);
+    return '<li>'+escapeHTML(c?c.name:'Cliente')+' — '+escapeHTML(s?s.name:'Serviço')+'</li>';
+  }).join('');
+  return '' +
+  '<div class="modal-head"><h2>Conflito de horário</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+  '<div class="hint" style="margin:0 0 10px">'+
+    (m.conflicts.length>1 ? 'Já existem outros agendamentos' : 'Já existe outro agendamento')+
+    ' para <strong>'+escapeHTML(att?att.name:'este atendente')+'</strong> no dia '+formatDateLong(p.date)+' às <strong>'+p.time+'</strong>:'+
+  '</div>' +
+  '<ul style="margin:0 0 16px;padding-left:20px;font-size:.88rem;color:var(--text)">'+items+'</ul>' +
+  '<div class="hint" style="margin-bottom:0">Deseja manter este agendamento mesmo assim?</div>' +
+  '<div class="modal-foot">' +
+    '<button type="button" class="btn btn-ghost" data-action="conflict-back">Voltar e editar</button>' +
+    '<button type="button" class="btn btn-primary" data-action="conflict-keep">Manter assim mesmo</button>' +
+  '</div>';
+}
+
+function saveAppointment(pending, existingId){
+  upsertClient(pending.clientName, pending.clientPhone, pending.clientNotes).then(function(clientId){
+    var payload = {
+      date: pending.date, time: pending.time, clientId: clientId,
+      serviceId: pending.serviceId, attendantId: pending.attendantId,
+      price: pending.price, notes: pending.apptNotes,
+      status: pending.statusConcluido ? 'concluido' : 'pendente'
+    };
+    if(existingId){ fsUpdate('appointments', existingId, payload); }
+    else { payload.createdBy = ui.currentAttendant; payload.createdAt = Date.now(); fsAdd('appointments', payload); }
+  });
+}
+
+function renderClientForm(id){
+  var c = id ? byId(STATE.clients, id) : null;
+  return '' +
+  '<form id="form-client" data-id="'+(id||'')+'">' +
+    '<div class="modal-head"><h2>'+(c?'Editar cliente':'Novo cliente')+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="field"><label>Nome</label><input name="name" required value="'+escapeHTML(c?c.name:'')+'"></div>' +
+    '<div class="field"><label>Telefone</label><input name="phone" value="'+escapeHTML(c?c.phone:'')+'"></div>' +
+    '<div class="field"><label>Observações</label><textarea name="notes" placeholder="Preferências, alergias...">'+escapeHTML(c?c.notes:'')+'</textarea></div>' +
+    '<div class="modal-foot">' +
+      (c ? '<button type="button" class="btn btn-ghost" data-action="delete-in-modal" data-kind="client" data-id="'+id+'">'+(ui.confirm&&ui.confirm.kind==='client'&&ui.confirm.id===id?'Confirmar exclusão':'Excluir')+'</button>' : '<span></span>') +
+      '<button type="submit" class="btn btn-primary">Salvar</button>' +
+    '</div>' +
+  '</form>';
+}
+
+function renderServiceForm(id){
+  var s = id ? byId(STATE.services, id) : null;
+  return '' +
+  '<form id="form-service" data-id="'+(id||'')+'">' +
+    '<div class="modal-head"><h2>'+(s?'Editar serviço':'Novo serviço')+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="field"><label>Nome do serviço</label><input name="name" required value="'+escapeHTML(s?s.name:'')+'"></div>' +
+    '<div class="field"><label>Valor</label><input name="price" type="number" step="0.01" min="0" required value="'+(s?s.price:'')+'"></div>' +
+    '<div class="modal-foot">' +
+      (s ? '<button type="button" class="btn btn-ghost" data-action="delete-in-modal" data-kind="service" data-id="'+id+'">'+(ui.confirm&&ui.confirm.kind==='service'&&ui.confirm.id===id?'Confirmar exclusão':'Excluir')+'</button>' : '<span></span>') +
+      '<button type="submit" class="btn btn-primary">Salvar</button>' +
+    '</div>' +
+  '</form>';
+}
+
+function renderAttendantForm(id){
+  var a = id ? byId(STATE.attendants, id) : null;
+  var curProf = a ? (a.professionType||'') : '';
+  var isCurated = PROFESSION_TYPES.indexOf(curProf) !== -1;
+  var profOptions = '<option value="">Não especificado</option>' + PROFESSION_TYPES.map(function(pt){
+    return '<option value="'+escapeHTML(pt)+'"'+(curProf===pt?' selected':'')+'>'+escapeHTML(pt)+'</option>';
+  }).join('');
+  // se o valor salvo não está na lista curada (foi digitado em "Outro"), marca a opção "Outro" e pré-preenche o texto livre
+  if(curProf && !isCurated){
+    profOptions = profOptions.replace('value="Outro"', 'value="Outro" selected');
+  }
+  return '' +
+  '<form id="form-attendant" data-id="'+(id||'')+'">' +
+    '<div class="modal-head"><h2>'+(a?'Editar atendente':'Novo atendente')+'</h2><button type="button" class="btn icon-btn btn-ghost" data-action="close-modal">✕</button></div>' +
+    '<div class="field"><label>Nome</label><input name="name" required value="'+escapeHTML(a?a.name:'')+'"></div>' +
+    '<div class="field"><label>PIN (4 dígitos)</label><input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="'+(a?a.pin:'')+'"></div>' +
+    '<div class="field"><label>Tipo de profissional</label><select name="professionType">'+profOptions+'</select></div>' +
+    '<div class="field"><label>Se "Outro", especifique</label><input name="professionTypeOther" placeholder="Ex.: Micropigmentadora" value="'+escapeHTML(curProf && !isCurated ? curProf : '')+'"></div>' +
+    '<div class="modal-foot">' +
+      (a ? '<button type="button" class="btn btn-ghost" data-action="delete-in-modal" data-kind="attendant" data-id="'+id+'">'+(ui.confirm&&ui.confirm.kind==='attendant'&&ui.confirm.id===id?'Confirmar exclusão':'Excluir')+'</button>' : '<span></span>') +
+      '<button type="submit" class="btn btn-primary">Salvar</button>' +
+    '</div>' +
+  '</form>';
+}
+
+/* ============ event handling ============ */
+function clearTransient(){ ui.confirm = null; }
+
+document.addEventListener('click', function(e){
+  var del = e.target.closest('[data-action="delete"],[data-action="delete-in-modal"]');
+  if(del){
+    var kind = del.getAttribute('data-kind'), id = del.getAttribute('data-id');
+    if(ui.confirm && ui.confirm.kind===kind && ui.confirm.id===id){
+      performDelete(kind, id);
+    } else {
+      ui.confirm = {kind:kind, id:id};
+      render();
+    }
+    return;
+  }
+
+  var overlay = e.target.closest('[data-action="overlay-close"]');
+  if(overlay && e.target === overlay){ ui.modal = null; clearTransient(); render(); return; }
+
+  var t = e.target.closest('[data-action]');
+  if(!t) return;
+  var action = t.getAttribute('data-action');
+
+  if(action==='nav'){
+    var newTab = t.getAttribute('data-tab');
+    if(newTab !== 'relatorio'){ ui.reportUnlocked=false; ui.reportPinDraft=''; ui.reportPinError=false; }
+    if(newTab !== 'despesas'){ ui.expensesUnlocked=false; ui.expensesPinDraft=''; ui.expensesPinError=false; }
+    ui.tab = newTab; lsSet('tab', ui.tab); clearTransient(); render(); return;
+  }
+  if(action==='logout'){
+    ui.currentAttendant=null; lsSet('currentAttendant', null); ui.tab='agenda';
+    ui.reportUnlocked=false; ui.reportPinDraft=''; ui.reportPinError=false;
+    ui.expensesUnlocked=false; ui.expensesPinDraft=''; ui.expensesPinError=false;
+    render(); return;
+  }
+  if(action==='close-modal'){ ui.modal=null; clearTransient(); render(); return; }
+  if(action==='install-app'){
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function(){ deferredInstallPrompt=null; ui.canInstall=false; render(); });
+    }
+    return;
+  }
+  if(action==='ios-install-help'){ ui.modal={type:'ios-install', id:null}; render(); return; }
+  if(action==='install-hint-dismiss'){ ui.installHintDismissed=true; lsSet('installHintDismissed', true); render(); return; }
+
+  if(action==='new-appointment'){ ui.modal={type:'appointment', id:null}; render(); return; }
+  if(action==='edit-appointment'){ ui.modal={type:'appointment', id:t.getAttribute('data-id')}; render(); return; }
+  if(action==='new-client'){ ui.modal={type:'client', id:null}; render(); return; }
+  if(action==='edit-client'){ ui.modal={type:'client', id:t.getAttribute('data-id')}; render(); return; }
+  if(action==='new-service'){ ui.modal={type:'service', id:null}; render(); return; }
+  if(action==='edit-service'){ ui.modal={type:'service', id:t.getAttribute('data-id')}; render(); return; }
+  if(action==='new-attendant' || action==='show-add-attendant-from-login'){ ui.modal={type:'attendant', id:null}; render(); return; }
+  if(action==='edit-attendant'){ ui.modal={type:'attendant', id:t.getAttribute('data-id')}; render(); return; }
+
+  if(action==='day-prev'){ ui.date=addDaysISO(ui.date,-1); lsSet('date',ui.date); render(); return; }
+  if(action==='day-next'){ ui.date=addDaysISO(ui.date,1); lsSet('date',ui.date); render(); return; }
+  if(action==='day-today'){ ui.date=todayISO(); lsSet('date',ui.date); render(); return; }
+
+  if(action==='avail-view'){ ui.availView=t.getAttribute('data-view'); lsSet('availView',ui.availView); render(); return; }
+
+  if(action==='toggle-concluido'){
+    var id2 = t.getAttribute('data-id');
+    var appt = byId(STATE.appointments, id2);
+    if(appt){ fsUpdate('appointments', id2, {status: appt.status==='concluido' ? 'pendente' : 'concluido'}); }
+    return;
+  }
+
+  if(action==='conflict-back'){
+    ui.modal = {type:'appointment', id: ui.modal.id, override: ui.modal.pending};
+    render();
+    return;
+  }
+  if(action==='conflict-keep'){
+    var pend = ui.modal.pending, exId = ui.modal.id;
+    saveAppointment(pend, exId);
+    ui.modal = null; clearTransient(); render();
+    return;
+  }
+
+  if(action==='blocked-back'){
+    ui.modal = {type:'appointment', id: ui.modal.id, override: ui.modal.pending};
+    render();
+    return;
+  }
+  if(action==='blocked-keep'){
+    var pend2 = ui.modal.pending, exId2 = ui.modal.id;
+    proceedToSave(pend2, exId2);
+    return;
+  }
+
+  if(action==='block-attendant'){
+    var blockAttId = t.getAttribute('data-id');
+    ui.modal = {type:'block-attendant', attendantId: blockAttId, date: ui.date};
+    render();
+    return;
+  }
+  if(action==='remove-block'){
+    var removeBlockId = t.getAttribute('data-id');
+    fsDelete('blocks', removeBlockId);
+    return;
+  }
+
+  if(action==='login-select'){ ui.loginSelected=t.getAttribute('data-id'); ui.pinDraft=''; ui.pinError=false; render(); return; }
+  if(action==='pin-back-name'){ ui.loginSelected=null; ui.pinDraft=''; ui.pinError=false; render(); return; }
+  if(action==='pin-clear'){ ui.pinDraft=''; ui.pinError=false; render(); return; }
+  if(action==='pin-digit'){
+    if(ui.pinError) return;
+    ui.pinDraft += t.getAttribute('data-digit');
+    if(ui.pinDraft.length===4){
+      var att = byId(STATE.attendants, ui.loginSelected);
+      if(att && att.pin === ui.pinDraft){
+        ui.currentAttendant = att.id; lsSet('currentAttendant', att.id);
+        ui.loginSelected=null; ui.pinDraft=''; render();
+      } else {
+        ui.pinError = true; render();
+        setTimeout(function(){ ui.pinError=false; ui.pinDraft=''; render(); }, 550);
+      }
+    } else render();
+    return;
+  }
+
+  /* ---- PIN da dona: desbloqueia a aba Relatório ---- */
+  if(action==='report-pin-clear'){ ui.reportPinDraft=''; ui.reportPinError=false; render(); return; }
+  if(action==='report-pin-digit'){
+    if(ui.reportPinError) return;
+    ui.reportPinDraft += t.getAttribute('data-digit');
+    if(ui.reportPinDraft.length===4){
+      if(STATE.settings && STATE.settings.ownerPin === ui.reportPinDraft){
+        ui.reportUnlocked = true; ui.reportPinDraft=''; ui.reportPinError=false; render();
+      } else {
+        ui.reportPinError = true; render();
+        setTimeout(function(){ ui.reportPinError=false; ui.reportPinDraft=''; render(); }, 550);
+      }
+    } else render();
+    return;
+  }
+  if(action==='report-lock'){ ui.reportUnlocked=false; render(); return; }
+  if(action==='change-owner-pin'){ ui.modal = {type:'owner-pin-change', id:null}; render(); return; }
+
+  /* ---- PIN da dona: desbloqueia a aba Despesas (mesmo PIN do Relatório) ---- */
+  if(action==='expenses-pin-clear'){ ui.expensesPinDraft=''; ui.expensesPinError=false; render(); return; }
+  if(action==='expenses-pin-digit'){
+    if(ui.expensesPinError) return;
+    ui.expensesPinDraft += t.getAttribute('data-digit');
+    if(ui.expensesPinDraft.length===4){
+      if(STATE.settings && STATE.settings.ownerPin === ui.expensesPinDraft){
+        ui.expensesUnlocked = true; ui.expensesPinDraft=''; ui.expensesPinError=false; render();
+      } else {
+        ui.expensesPinError = true; render();
+        setTimeout(function(){ ui.expensesPinError=false; ui.expensesPinDraft=''; render(); }, 550);
+      }
+    } else render();
+    return;
+  }
+  if(action==='expenses-lock'){ ui.expensesUnlocked=false; render(); return; }
+  if(action==='new-expense'){ ui.modal={type:'expense', id:null}; render(); return; }
+  if(action==='edit-expense'){ ui.modal={type:'expense', id:t.getAttribute('data-id')}; render(); return; }
+
+  /* ---- relatório pessoal de uma atendente, protegido pelo PIN dela ---- */
+  if(action==='view-attendant-report'){
+    ui.modal = {type:'attendant-report', id: t.getAttribute('data-id'), unlocked:false, pinDraft:'', pinError:false, from: firstDayOfMonthISO(), to: todayISO()};
+    render();
+    return;
+  }
+  if(action==='attreport-pin-clear'){ if(ui.modal){ ui.modal.pinDraft=''; ui.modal.pinError=false; render(); } return; }
+  if(action==='attreport-pin-digit'){
+    if(!ui.modal || ui.modal.pinError) return;
+    ui.modal.pinDraft += t.getAttribute('data-digit');
+    if(ui.modal.pinDraft.length===4){
+      var targetAtt = byId(STATE.attendants, ui.modal.id);
+      if(targetAtt && targetAtt.pin === ui.modal.pinDraft){
+        ui.modal.unlocked = true; ui.modal.pinDraft=''; ui.modal.pinError=false; render();
+      } else {
+        ui.modal.pinError = true; render();
+        setTimeout(function(){
+          if(ui.modal && ui.modal.type==='attendant-report'){ ui.modal.pinError=false; ui.modal.pinDraft=''; render(); }
+        }, 550);
+      }
+    } else render();
+    return;
+  }
+}, false);
+
+document.addEventListener('change', function(e){
+  if(e.target.matches('[data-action="agenda-filter"]')){ ui.agendaFilter=e.target.value; lsSet('agendaFilter',ui.agendaFilter); render(); return; }
+  if(e.target.matches('[data-action="agenda-status-filter"]')){ ui.agendaStatusFilter=e.target.value; lsSet('agendaStatusFilter',ui.agendaStatusFilter); render(); return; }
+  if(e.target.matches('[data-action="agenda-date"]')){ ui.date=e.target.value; lsSet('date',ui.date); render(); return; }
+  if(e.target.matches('[data-action="avail-profession-filter"]')){ ui.availProfessionFilter=e.target.value; lsSet('availProfessionFilter',ui.availProfessionFilter); render(); return; }
+  if(e.target.matches('[data-action="report-attendant"]')){ ui.reportAttendant=e.target.value; lsSet('reportAttendant',ui.reportAttendant); render(); return; }
+  if(e.target.matches('[data-action="report-from"]')){ ui.reportFrom=e.target.value; lsSet('reportFrom',ui.reportFrom); render(); return; }
+  if(e.target.matches('[data-action="report-to"]')){ ui.reportTo=e.target.value; lsSet('reportTo',ui.reportTo); render(); return; }
+  if(e.target.matches('[data-action="expense-type-filter"]')){ ui.expenseTypeFilter=e.target.value; lsSet('expenseTypeFilter',ui.expenseTypeFilter); render(); return; }
+  if(e.target.matches('[data-action="expenses-from"]')){ ui.expensesFrom=e.target.value; lsSet('expensesFrom',ui.expensesFrom); render(); return; }
+  if(e.target.matches('[data-action="expenses-to"]')){ ui.expensesTo=e.target.value; lsSet('expensesTo',ui.expensesTo); render(); return; }
+  if(e.target.matches('[data-action="attreport-from"]')){ if(ui.modal){ ui.modal.from=e.target.value; render(); } return; }
+  if(e.target.matches('[data-action="attreport-to"]')){ if(ui.modal){ ui.modal.to=e.target.value; render(); } return; }
+}, false);
+
+function resolveServiceInput(input){
+  var form = input.closest('form');
+  if(!form) return;
+  var typed = input.value.trim().toLowerCase();
+  var match = STATE.services.find(function(s){ return (s.name||'').trim().toLowerCase() === typed; });
+  var hidden = form.querySelector('[name="serviceId"]');
+  var priceInput = form.querySelector('[name="price"]');
+  input.setCustomValidity('');
+  if(match){
+    if(hidden) hidden.value = match.id;
+    if(priceInput) priceInput.value = match.price;
+  } else if(hidden){
+    hidden.value = '';
+  }
+}
+
+document.addEventListener('input', function(e){
+  if(e.target.matches('[data-action="service-search"]')){
+    ui.serviceSearch = e.target.value;
+    var pos = e.target.selectionStart;
+    render();
+    var el = document.querySelector('[data-action="service-search"]');
+    if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(err){} }
+    return;
+  }
+  if(e.target.matches('[data-action="client-search"]')){
+    ui.clientSearch = e.target.value;
+    var pos2 = e.target.selectionStart;
+    render();
+    var el2 = document.querySelector('[data-action="client-search"]');
+    if(el2){ el2.focus(); try{ el2.setSelectionRange(pos2,pos2); }catch(err){} }
+    return;
+  }
+  if(e.target.matches('[data-action="service-name-input"]')){ resolveServiceInput(e.target); return; }
+}, false);
+
+document.addEventListener('submit', function(e){
+  var form = e.target;
+
+  if(form.id==='form-setup'){
+    e.preventDefault();
+    var fd = new FormData(form);
+    var name = (fd.get('name')||'').trim(), pin = (fd.get('pin')||'').trim();
+    fsAdd('attendants', {name:name, pin:pin}).then(function(newId){
+      if(newId){ ui.currentAttendant = newId; lsSet('currentAttendant', newId); render(); }
+    });
+    return;
+  }
+
+  if(form.id==='form-owner-pin-setup'){
+    e.preventDefault();
+    var fdOwner = new FormData(form);
+    var ownerPin = (fdOwner.get('pin')||'').trim();
+    fsSetSettings({ownerPin: ownerPin});
+    ui.reportUnlocked = true;
+    ui.expensesUnlocked = true;
+    render();
+    return;
+  }
+
+  if(form.id==='form-owner-pin-change'){
+    e.preventDefault();
+    var fdOwner2 = new FormData(form);
+    var newOwnerPin = (fdOwner2.get('pin')||'').trim();
+    fsSetSettings({ownerPin: newOwnerPin});
+    ui.modal=null; clearTransient(); render();
+    return;
+  }
+
+  if(form.id==='form-appointment'){
+    e.preventDefault();
+    var fd2 = new FormData(form);
+    var serviceIdVal = fd2.get('serviceId');
+    if(!serviceIdVal){
+      /* Don't call render() here — the modal is staying open and a full
+         re-render would wipe out whatever else the user already typed into
+         this form (it isn't tracked in app state until a successful save).
+         The native validation bubble reports the problem without touching the DOM. */
+      var svcInput = form.querySelector('[name="serviceName"]');
+      if(svcInput){
+        svcInput.setCustomValidity('Escolha um serviço da lista de sugestões.');
+        svcInput.reportValidity();
+      }
+      return;
+    }
+    var existingId = form.getAttribute('data-id') || null;
+    var pending = {
+      date: fd2.get('date'), time: fd2.get('time'),
+      clientName: fd2.get('clientName'), clientPhone: fd2.get('clientPhone'),
+      serviceId: serviceIdVal, price: Number(fd2.get('price'))||0,
+      attendantId: fd2.get('attendantId'),
+      clientNotes: (fd2.get('clientNotes')||'').trim(),
+      apptNotes: (fd2.get('apptNotes')||'').trim(),
+      statusConcluido: !!fd2.get('statusConcluido')
+    };
+    var blockHit = findBlockCoveringTime(pending.attendantId, pending.date, pending.time);
+    if(blockHit){
+      ui.modal = {type:'confirm-blocked', id: existingId, pending: pending, block: blockHit};
+      render();
+      return;
+    }
+    proceedToSave(pending, existingId);
+    return;
+  }
+
+  if(form.id==='form-client'){
+    e.preventDefault();
+    var fd3 = new FormData(form);
+    var existingId3 = form.getAttribute('data-id');
+    var payload3 = {name:(fd3.get('name')||'').trim(), phone:(fd3.get('phone')||'').trim(), notes:(fd3.get('notes')||'').trim()};
+    if(existingId3) fsUpdate('clients', existingId3, payload3); else fsAdd('clients', payload3);
+    ui.modal=null; clearTransient(); render();
+    return;
+  }
+
+  if(form.id==='form-service'){
+    e.preventDefault();
+    var fd4 = new FormData(form);
+    var existingId4 = form.getAttribute('data-id');
+    var payload4 = {name:(fd4.get('name')||'').trim(), price:Number(fd4.get('price'))||0};
+    if(existingId4) fsUpdate('services', existingId4, payload4); else fsAdd('services', payload4);
+    ui.modal=null; clearTransient(); render();
+    return;
+  }
+
+  if(form.id==='form-expense'){
+    e.preventDefault();
+    var fd6 = new FormData(form);
+    var existingId6 = form.getAttribute('data-id');
+    var payload6 = {
+      description: (fd6.get('description')||'').trim(),
+      amount: Number(fd6.get('amount'))||0,
+      date: fd6.get('date'),
+      type: fd6.get('type')==='variavel' ? 'variavel' : 'fixa'
+    };
+    if(existingId6) fsUpdate('expenses', existingId6, payload6); else fsAdd('expenses', payload6);
+    ui.modal=null; clearTransient(); render();
+    return;
+  }
+
+  if(form.id==='form-block'){
+    e.preventDefault();
+    var fd7 = new FormData(form);
+    var scope = fd7.get('scope') === 'horario' ? 'horario' : 'dia';
+    var attendantId7 = form.getAttribute('data-attendant-id');
+    var date7 = form.getAttribute('data-date');
+    var payload7 = {attendantId: attendantId7, date: date7, createdAt: Date.now()};
+    if(scope === 'horario'){
+      var startTime7 = fd7.get('startTime'), endTime7 = fd7.get('endTime');
+      if(!startTime7 || !endTime7 || startTime7 >= endTime7){
+        /* mesma lógica usada no campo de serviço: reporta o erro sem chamar render(),
+           pra não perder o que a pessoa já preencheu no formulário */
+        var endInput = form.querySelector('[name="endTime"]');
+        if(endInput){
+          endInput.setCustomValidity('O horário final precisa ser depois do horário inicial.');
+          endInput.reportValidity();
+        }
+        return;
+      }
+      var startInput = form.querySelector('[name="startTime"]');
+      if(startInput) startInput.setCustomValidity('');
+      var endInputOk = form.querySelector('[name="endTime"]');
+      if(endInputOk) endInputOk.setCustomValidity('');
+      payload7.allDay = false;
+      payload7.startTime = startTime7;
+      payload7.endTime = endTime7;
+    } else {
+      payload7.allDay = true;
+      payload7.startTime = null;
+      payload7.endTime = null;
+    }
+    fsAdd('blocks', payload7);
+    ui.modal=null; clearTransient(); render();
+    return;
+  }
+
+  if(form.id==='form-attendant'){
+    e.preventDefault();
+    var fd5 = new FormData(form);
+    var existingId5 = form.getAttribute('data-id');
+    var selfRegister = !existingId5 && !ui.currentAttendant;
+    var profSel5 = (fd5.get('professionType')||'').trim();
+    var profOther5 = (fd5.get('professionTypeOther')||'').trim();
+    var profFinal5 = (profSel5 === 'Outro' && profOther5) ? profOther5 : profSel5;
+    var payload5 = {name:(fd5.get('name')||'').trim(), pin:(fd5.get('pin')||'').trim(), professionType: profFinal5};
+    if(existingId5){
+      fsUpdate('attendants', existingId5, payload5);
+      ui.modal=null; clearTransient(); render();
+    } else {
+      fsAdd('attendants', payload5).then(function(newId){
+        if(selfRegister && newId){ ui.currentAttendant=newId; lsSet('currentAttendant', newId); }
+        ui.modal=null; clearTransient(); render();
+      });
+    }
+    return;
+  }
+}, false);
+
+function performDelete(kind, id){
+  var map = {appointment:'appointments', client:'clients', service:'services', attendant:'attendants', expense:'expenses'};
+  fsDelete(map[kind], id);
+  ui.confirm = null; ui.modal = null; render();
+}
+
+/* ============ boot ============ */
+window.__salaoRender = render;
+window.__salaoSetAuthReady = function(v){ authReady = v; };
+window.__salaoCheckBootTimeout = function(){
+  if(!authReady){ bootTimedOut = true; render(); }
+};
+attachListeners();
+render();
+})();
+
+onAuthStateChanged(auth, function(user){
+  if(user){ window.__salaoSetAuthReady(true); window.__salaoRender(); }
+});
+signInAnonymously(auth).catch(function(err){
+  console.error('Falha no login anônimo do Firebase:', err);
+});
+setTimeout(function(){ window.__salaoCheckBootTimeout(); }, 10000);
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(err){ console.warn('SW não registrado:', err); });
+  });
+}
+</script>
+</body>
+</html>
